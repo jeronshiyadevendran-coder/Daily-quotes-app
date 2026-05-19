@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Daily Quotes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --surface: #141414;
+    --surface2: #1C1C1C;
+    --surface3: #242424;
+    --accent: #7C6FE0;
+    --accent2: #A89AF0;
+    --accent-dim: rgba(124,111,224,0.15);
+    --text: #F0EEF8;
+    --text2: #9490A8;
+    --text3: #55525F;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --green: #1DAA72;
+    --amber: #D4830A;
+    --coral: #D85A40;
+    --teal: #1D8A9E;
+    --pink: #C4507E;
+    --r: 14px;
+    --r-sm: 8px;
+    --r-lg: 20px;
+    --r-xl: 28px;
+  }
+ 
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+ 
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: url('background.jpg') no-repeat center center / cover fixed;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px;
+    display: block;
+  }
+ 
+  .app-shell {
+    width: min(1200px, 100%);
+    margin: 0 auto;
+    min-height: 100vh;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0;
+    box-shadow: none;
+  }
+ 
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    animation: fadeIn 0.3s ease;
+  }
+  .screen.active { display: flex; }
+ 
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+ 
+  /* ── SPLASH ── */
+  #screen-splash {
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: transparent;
+  }
+ 
+  .splash-logo {
+    width: 72px; height: 72px;
+    background: transparent;
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    margin-bottom: 8px;
+    animation: pulse 2s ease infinite;
+  }
+  .splash-logo img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+ 
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(124,111,224,0.4); }
+    50%      { box-shadow: 0 0 0 16px rgba(124,111,224,0); }
+  }
+ 
+  .splash-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+ 
+  .splash-sub {
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--text2);
+    letter-spacing: 0.02em;
+  }
+ 
+  .splash-btn {
+    margin-top: 40px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 99px;
+    padding: 16px 48px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .splash-btn:hover { background: var(--accent2); transform: scale(1.03); }
+  .splash-btn:active { transform: scale(0.97); }
+ 
+  /* ── ONBOARDING ── */
+  #screen-onboard {
+    padding: 56px 28px 40px;
+    justify-content: space-between;
+  }
+ 
+  .ob-top { flex: 1; }
+ 
+  .ob-tag {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 16px;
+  }
+ 
+  .ob-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 700;
+    line-height: 1.2; color: var(--text);
+    margin-bottom: 12px;
+  }
+ 
+  .ob-sub {
+    font-size: 15px; font-weight: 300;
+    color: var(--text2); line-height: 1.65;
+    margin-bottom: 36px;
+  }
+ 
+  .ob-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+ 
+  .ob-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex; align-items: center; gap: 10px;
+  }
+ 
+  .ob-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+ 
+  .ob-card-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+ 
+  .ob-card-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .ob-card-count { font-size: 11px; color: var(--text3); margin-top: 1px; }
+ 
+  .ob-continue {
+    width: 100%; padding: 16px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 99px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.02em;
+  }
+  .ob-continue:hover { background: var(--accent2); }
+  .ob-continue:active { transform: scale(0.98); }
+  .ob-continue:disabled { background: var(--surface3); color: var(--text3); cursor: not-allowed; }
+ 
+  /* ── HOME ── */
+  #screen-home {
+    padding-bottom: 80px;
+  }
+ 
+  .home-header {
+    padding: 52px 24px 0;
+    margin-bottom: 24px;
+  }
+ 
+  .home-greeting {
+    font-size: 13px; font-weight: 400;
+    color: var(--text3); margin-bottom: 4px;
+  }
+ 
+  .home-date {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px; font-weight: 700;
+    color: var(--text);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+ 
+  .streak-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 6px 12px;
+    font-size: 12px; font-weight: 500;
+    color: var(--text2);
+  }
+ 
+  .streak-flame { font-size: 14px; }
+ 
+  /* Hero Quote */
+  .hero-section { padding: 0 20px 20px; }
+ 
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--r-xl);
+    padding: 28px 24px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+ 
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: var(--card-accent, var(--accent));
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+  }
+ 
+  .hero-cat-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+ 
+  .hero-cat-badge {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--cat-color, var(--accent));
+    background: var(--cat-bg, var(--accent-dim));
+    padding: 4px 10px; border-radius: 99px;
+  }
+ 
+  .hero-num { font-size: 12px; color: var(--text3); }
+ 
+  .hero-quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px; line-height: 0.7;
+    color: var(--card-accent, var(--accent));
+    opacity: 0.3;
+    margin-bottom: 4px;
+    display: block;
+  }
+ 
+  .hero-quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-style: italic; font-weight: 400;
+    line-height: 1.55; color: var(--text);
+    margin-bottom: 20px;
+    min-height: 90px;
+  }
+ 
+  .hero-author-row {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+ 
+  .hero-author { font-size: 13px; font-weight: 500; color: var(--text2); }
+  .hero-source { font-size: 11px; color: var(--text3); margin-top: 2px; }
+ 
+  .hero-like-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .hero-like-btn:hover { background: rgba(212,83,126,0.15); }
+  .hero-like-btn.liked { background: rgba(212,83,126,0.2); border-color: #C4507E; }
+  .hero-like-btn:active { transform: scale(0.9); }
+ 
+  .hero-actions {
+    display: flex; gap: 8px; margin-top: 20px;
+  }
+ 
+  .act-btn {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 11px 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: var(--text2); cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+  }
+  .act-btn:hover { background: var(--surface3); color: var(--text); }
+  .act-btn:active { transform: scale(0.97); }
+  .act-btn .icon { font-size: 15px; }
+ 
+  .act-btn-primary {
+    background: var(--accent); color: #fff;
+    border-color: transparent;
+  }
+  .act-btn-primary:hover { background: var(--accent2); color: #fff; }
+ 
+  /* Filter chips */
+  .filter-section { padding: 0 20px 16px; }
+  .filter-label { font-size: 12px; font-weight: 500; color: var(--text3); margin-bottom: 10px; letter-spacing: 0.04em; }
+ 
+  .chips-row {
+    display: flex; gap: 8px;
+    overflow-x: auto; padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .chips-row::-webkit-scrollbar { display: none; }
+ 
+  .chip {
+    flex-shrink: 0;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 500;
+    padding: 8px 14px; border-radius: 99px;
+    border: 1px solid var(--border2);
+    color: var(--text2); cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--text); }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .chip .chip-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+  }
+ 
+  /* Quote List */
+  .list-section { padding: 0 20px; }
+  .list-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .list-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .list-count { font-size: 12px; color: var(--text3); }
+ 
+  .quote-list { display: flex; flex-direction: column; gap: 10px; }
+ 
+  .q-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 14px 14px 18px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    display: flex; gap: 12px; align-items: flex-start;
+    position: relative;
+  }
+  .q-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 12px; bottom: 12px;
+    width: 3px; border-radius: 0 2px 2px 0;
+    background: var(--item-color, var(--accent));
+  }
+  .q-item:hover { border-color: var(--border2); transform: translateX(2px); }
+ 
+  .q-item-body { flex: 1; min-width: 0; }
+  .q-item-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px; font-style: italic;
+    color: var(--text); line-height: 1.5;
+    margin-bottom: 6px;
+    display: -webkit-box;
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .q-item-author { font-size: 11px; color: var(--text3); font-weight: 500; }
+  .q-item-cat {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--item-color, var(--accent));
+    margin-bottom: 4px;
+  }
+ 
+  .q-item-like {
+    font-size: 14px; flex-shrink: 0;
+    opacity: 0.4; cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    padding: 2px;
+  }
+  .q-item-like:hover { opacity: 0.8; }
+  .q-item-like.liked { opacity: 1; }
+  .q-item-like:active { transform: scale(0.85); }
+ 
+  /* ── DETAIL SCREEN ── */
+  #screen-detail { padding: 52px 24px 100px; }
+ 
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 14px; font-weight: 500;
+    color: var(--text2); cursor: pointer;
+    border: none; background: none;
+    margin-bottom: 28px;
+    transition: color 0.15s;
+    padding: 0;
+  }
+  .back-btn:hover { color: var(--accent2); }
+ 
+  .detail-cat {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+ 
+  .detail-quotemark {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px; line-height: 0.7;
+    opacity: 0.2; display: block;
+    margin-bottom: 8px;
+  }
+ 
+  .detail-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px; font-style: italic;
+    line-height: 1.5; color: var(--text);
+    margin-bottom: 28px;
+  }
+ 
+  .detail-author-block {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    margin-bottom: 32px;
+  }
+ 
+  .detail-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700;
+    flex-shrink: 0;
+  }
+ 
+  .detail-author-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .detail-author-note { font-size: 12px; color: var(--text3); margin-top: 2px; }
+ 
+  .detail-actions {
+    display: flex; gap: 10px; margin-bottom: 28px;
+  }
+ 
+  .det-btn {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 14px 10px;
+    border-radius: var(--r);
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px; font-weight: 500;
+    color: var(--text2); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .det-btn:hover { background: var(--surface2); color: var(--text); }
+  .det-btn:active { transform: scale(0.97); }
+  .det-btn.prim {
+    background: var(--accent); color: #fff;
+    border-color: transparent; flex: 2;
+  }
+  .det-btn.prim:hover { background: var(--accent2); }
+  .det-btn.liked-btn { color: var(--pink); border-color: rgba(196,80,126,0.4); }
+ 
+  .detail-related-title {
+    font-size: 13px; font-weight: 600;
+    color: var(--text3); letter-spacing: 0.04em;
+    margin-bottom: 12px;
+  }
+ 
+  /* ── SAVED SCREEN ── */
+  #screen-saved { padding: 52px 24px 100px; }
+ 
+  .saved-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+ 
+  .saved-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 700;
+    color: var(--text);
+  }
+ 
+  .saved-count {
+    font-size: 13px; color: var(--text3);
+  }
+ 
+  .empty-state {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px; padding: 60px 20px;
+    color: var(--text3); text-align: center;
+  }
+  .empty-icon { font-size: 48px; opacity: 0.4; }
+  .empty-text { font-size: 15px; color: var(--text3); }
+  .empty-sub { font-size: 13px; color: var(--text3); opacity: 0.6; }
+ 
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: relative;
+    width: 100%; max-width: none;
+    background: rgba(10,10,10,0.92);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-start;
+    gap: 16px;
+    padding: 18px 24px 18px;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+ 
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; padding: 6px 20px;
+    transition: opacity 0.2s;
+  }
+ 
+  .nav-icon { font-size: 22px; color: var(--text3); transition: color 0.2s; }
+  .nav-label { font-size: 10px; color: var(--text3); font-weight: 500; transition: color 0.2s; letter-spacing: 0.04em; }
+  .nav-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); opacity: 0; transition: opacity 0.2s; }
+ 
+  .nav-item.active .nav-icon { color: var(--accent2); }
+  .nav-item.active .nav-label { color: var(--accent2); }
+  .nav-item.active .nav-dot { opacity: 1; }
+ 
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    border-radius: 99px;
+    padding: 10px 20px;
+    font-size: 13px; font-weight: 500;
+    color: var(--text);
+    opacity: 0;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1; transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+ 
+  <!-- SPLASH -->
+  <div class="screen active" id="screen-splash">
+    <div class="splash-logo"><img src="logo.svg" alt="Quotely logo"></div>
+    <div class="splash-title">Quotely</div>
+    <div class="splash-sub">Daily wisdom, daily growth</div>
+    <button class="splash-btn" onclick="goOnboard()">Get started</button>
+  </div>
+ 
+  <!-- ONBOARDING -->
+  <div class="screen" id="screen-onboard">
+    <div class="ob-top">
+      <div class="ob-tag">Step 1 of 1</div>
+      <div class="ob-title">What inspires<br>you most?</div>
+      <div class="ob-sub">Choose your topics — we'll personalise your daily quote feed.</div>
+ 
+      <div class="ob-grid" id="ob-grid"></div>
+    </div>
+    <button class="ob-continue" id="ob-btn" onclick="goHome()" disabled>Continue</button>
+  </div>
+ 
+  <!-- HOME -->
+  <div class="screen" id="screen-home">
+    <div class="home-header">
+      <div class="home-greeting" id="greeting-text"></div>
+      <div class="home-date">
+        <span id="date-text"></span>
+        <div class="streak-pill">
+          <span class="streak-flame">🔥</span>
+          <span id="streak-text">7 days</span>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="hero-section">
+      <div class="hero-card" id="hero-card">
+        <div class="hero-cat-row">
+          <span class="hero-cat-badge" id="hero-badge"></span>
+          <span class="hero-num" id="hero-num"></span>
+        </div>
+        <span class="hero-quote-mark">"</span>
+        <p class="hero-quote-text" id="hero-text"></p>
+        <div class="hero-author-row">
+          <div>
+            <div class="hero-author" id="hero-author"></div>
+            <div class="hero-source" id="hero-source"></div>
+          </div>
+          <button class="hero-like-btn" id="hero-like" onclick="toggleHeroLike()" aria-label="Like quote">♡</button>
+        </div>
+        <div class="hero-actions">
+          <button class="act-btn" onclick="copyHero()"><span class="icon">⧉</span> Copy</button>
+          <button class="act-btn" onclick="openDetail(currentIdx)"><span class="icon">⤢</span> View</button>
+          <button class="act-btn act-btn-primary" onclick="nextQuote()">Next →</button>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="filter-section">
+      <div class="filter-label">Browse by category</div>
+      <div class="chips-row" id="chips-row"></div>
+    </div>
+ 
+    <div class="list-section">
+      <div class="list-header">
+        <span class="list-title">All quotes</span>
+        <span class="list-count" id="list-count"></span>
+      </div>
+      <div class="quote-list" id="quote-list"></div>
+    </div>
+  </div>
+ 
+  <!-- DETAIL -->
+  <div class="screen" id="screen-detail">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <div class="detail-cat" id="det-cat"></div>
+    <span class="detail-quotemark" id="det-mark">"</span>
+    <p class="detail-quote" id="det-quote"></p>
+    <div class="detail-author-block">
+      <div class="detail-avatar" id="det-avatar"></div>
+      <div>
+        <div class="detail-author-name" id="det-author"></div>
+        <div class="detail-author-note" id="det-note"></div>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <button class="det-btn" id="det-like" onclick="toggleDetailLike()">♡ Like</button>
+      <button class="det-btn" onclick="copyDetail()">⧉ Copy</button>
+      <button class="det-btn prim" onclick="shareDetail()">↑ Share</button>
+    </div>
+    <div class="detail-related-title">More from this category</div>
+    <div class="quote-list" id="related-list"></div>
+  </div>
+ 
+  <!-- SAVED -->
+  <div class="screen" id="screen-saved">
+    <div class="saved-header">
+      <div class="saved-title">Saved</div>
+      <div class="saved-count" id="saved-count"></div>
+    </div>
+    <div id="saved-list"></div>
+  </div>
+ 
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottom-nav" style="display:none;">
+    <div class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <span class="nav-icon">⌂</span>
+      <span class="nav-label">Home</span>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" data-tab="saved" onclick="switchTab('saved')">
+      <span class="nav-icon">♡</span>
+      <span class="nav-label">Saved</span>
+      <div class="nav-dot"></div>
+    </div>
+  </nav>
+ 
+  <div class="toast" id="toast"></div>
+</div>
+ 
+<script>
+const QUOTES = [
+  { id:1, text:"The only way to do great work is to love what you do.", author:"Steve Jobs", source:"Stanford Commencement, 2005", cat:"wisdom", color:"#7C6FE0", bg:"rgba(124,111,224,0.12)", initials:"SJ", avatarBg:"#2A2060" },
+  { id:2, text:"It does not matter how slowly you go as long as you do not stop.", author:"Confucius", source:"The Analects", cat:"wisdom", color:"#7C6FE0", bg:"rgba(124,111,224,0.12)", initials:"CO", avatarBg:"#2A2060" },
+  { id:3, text:"In the middle of every difficulty lies opportunity.", author:"Albert Einstein", source:"", cat:"wisdom", color:"#7C6FE0", bg:"rgba(124,111,224,0.12)", initials:"AE", avatarBg:"#2A2060" },
+  { id:4, text:"Courage is not the absence of fear, but the triumph over it.", author:"Nelson Mandela", source:"Long Walk to Freedom", cat:"courage", color:"#D85A40", bg:"rgba(216,90,64,0.12)", initials:"NM", avatarBg:"#4A1A0C" },
+  { id:5, text:"You gain strength, courage, and confidence by every experience in which you really stop to look fear in the face.", author:"Eleanor Roosevelt", source:"You Learn by Living", cat:"courage", color:"#D85A40", bg:"rgba(216,90,64,0.12)", initials:"ER", avatarBg:"#4A1A0C" },
+  { id:6, text:"Believe you can and you're halfway there.", author:"Theodore Roosevelt", source:"", cat:"courage", color:"#D85A40", bg:"rgba(216,90,64,0.12)", initials:"TR", avatarBg:"#4A1A0C" },
+  { id:7, text:"Happiness is not something ready-made. It comes from your own actions.", author:"Dalai Lama XIV", source:"", cat:"joy", color:"#D4830A", bg:"rgba(212,131,10,0.12)", initials:"DL", avatarBg:"#3A2200" },
+  { id:8, text:"The present moment is filled with joy and happiness. If you are attentive, you will see it.", author:"Thich Nhat Hanh", source:"Peace Is Every Step", cat:"joy", color:"#D4830A", bg:"rgba(212,131,10,0.12)", initials:"TN", avatarBg:"#3A2200" },
+  { id:9, text:"Joy is not in things; it is in us.", author:"Richard Wagner", source:"", cat:"joy", color:"#D4830A", bg:"rgba(212,131,10,0.12)", initials:"RW", avatarBg:"#3A2200" },
+  { id:16, text:"Where there is love there is life.", author:"Mahatma Gandhi", source:"", cat:"love", color:"#C4507E", bg:"rgba(196,80,126,0.12)", initials:"MG", avatarBg:"#5A1D2F" },
+  { id:10, text:"The mind is not a vessel to be filled, but a fire to be ignited.", author:"Plutarch", source:"On Listening to Lectures", cat:"growth", color:"#1DAA72", bg:"rgba(29,170,114,0.12)", initials:"PL", avatarBg:"#0A3020" },
+  { id:11, text:"We are what we repeatedly do. Excellence, then, is not an act, but a habit.", author:"Aristotle", source:"Nicomachean Ethics", cat:"growth", color:"#1DAA72", bg:"rgba(29,170,114,0.12)", initials:"AR", avatarBg:"#0A3020" },
+  { id:12, text:"An investment in knowledge pays the best interest.", author:"Benjamin Franklin", source:"Poor Richard's Almanack", cat:"growth", color:"#1DAA72", bg:"rgba(29,170,114,0.12)", initials:"BF", avatarBg:"#0A3020" },
+  { id:13, text:"To be yourself in a world that is constantly trying to make you something else is the greatest accomplishment.", author:"Ralph Waldo Emerson", source:"Self-Reliance", cat:"stoicism", color:"#1D8A9E", bg:"rgba(29,138,158,0.12)", initials:"RW", avatarBg:"#0A2A30" },
+  { id:14, text:"He who has a why to live can bear almost any how.", author:"Friedrich Nietzsche", source:"Twilight of the Idols", cat:"stoicism", color:"#1D8A9E", bg:"rgba(29,138,158,0.12)", initials:"FN", avatarBg:"#0A2A30" },
+  { id:15, text:"You have power over your mind — not outside events. Realize this, and you will find strength.", author:"Marcus Aurelius", source:"Meditations", cat:"stoicism", color:"#1D8A9E", bg:"rgba(29,138,158,0.12)", initials:"MA", avatarBg:"#0A2A30" },
+  { id:17, text:"Knowing yourself is the beginning of all wisdom.", author:"Aristotle", source:"", cat:"wisdom", color:"#7C6FE0", bg:"rgba(124,111,224,0.12)", initials:"AR", avatarBg:"#2A2060" },
+  { id:18, text:"The only true wisdom is in knowing you know nothing.", author:"Socrates", source:"", cat:"wisdom", color:"#7C6FE0", bg:"rgba(124,111,224,0.12)", initials:"SS", avatarBg:"#2A2060" },
+  { id:19, text:"Courage is grace under pressure.", author:"Ernest Hemingway", source:"", cat:"courage", color:"#D85A40", bg:"rgba(216,90,64,0.12)", initials:"EH", avatarBg:"#4A1A0C" },
+  { id:20, text:"It takes courage to grow up and become who you really are.", author:"E.E. Cummings", source:"", cat:"courage", color:"#D85A40", bg:"rgba(216,90,64,0.12)", initials:"EC", avatarBg:"#4A1A0C" },
+  { id:21, text:"Find joy in the journey.", author:"Unknown", source:"", cat:"joy", color:"#D4830A", bg:"rgba(212,131,10,0.12)", initials:"UJ", avatarBg:"#3A2200" },
+  { id:22, text:"The more you praise and celebrate your life, the more there is in life to celebrate.", author:"Oprah Winfrey", source:"", cat:"joy", color:"#D4830A", bg:"rgba(212,131,10,0.12)", initials:"OW", avatarBg:"#3A2200" },
+  { id:23, text:"Growth begins when we begin to accept our own weakness.", author:"Jean Vanier", source:"", cat:"growth", color:"#1DAA72", bg:"rgba(29,170,114,0.12)", initials:"JV", avatarBg:"#0A3020" },
+  { id:24, text:"Change is the end result of all true learning.", author:"Leo Buscaglia", source:"", cat:"growth", color:"#1DAA72", bg:"rgba(29,170,114,0.12)", initials:"LB", avatarBg:"#0A3020" },
+  { id:25, text:"The happiness of your life depends upon the quality of your thoughts.", author:"Marcus Aurelius", source:"", cat:"stoicism", color:"#1D8A9E", bg:"rgba(29,138,158,0.12)", initials:"MA", avatarBg:"#0A2A30" },
+  { id:26, text:"We suffer more often in imagination than in reality.", author:"Seneca", source:"", cat:"stoicism", color:"#1D8A9E", bg:"rgba(29,138,158,0.12)", initials:"SE", avatarBg:"#0A2A30" },
+  { id:27, text:"Love does not dominate; it cultivates.", author:"Johann Wolfgang von Goethe", source:"", cat:"love", color:"#C4507E", bg:"rgba(196,80,126,0.12)", initials:"JG", avatarBg:"#5A1D2F" },
+  { id:28, text:"The giving of love is an education in itself.", author:"Eleanor Roosevelt", source:"", cat:"love", color:"#C4507E", bg:"rgba(196,80,126,0.12)", initials:"ER", avatarBg:"#5A1D2F" },
+  { id:29, text:"Love is the only force capable of transforming an enemy into a friend.", author:"Martin Luther King Jr.", source:"", cat:"love", color:"#C4507E", bg:"rgba(196,80,126,0.12)", initials:"ML", avatarBg:"#5A1D2F" },
+  { id:30, text:"Love recognizes no barriers. It jumps hurdles, leaps fences, penetrates walls to arrive at its destination full of hope.", author:"Maya Angelou", source:"", cat:"love", color:"#C4507E", bg:"rgba(196,80,126,0.12)", initials:"MA", avatarBg:"#5A1D2F" },
+];
+ 
+const CATS = [
+  { id:"all",      label:"All",      icon:"✦", dot:"#888" },
+  { id:"wisdom",   label:"Wisdom",   icon:"◈", dot:"#7C6FE0" },
+  { id:"courage",  label:"Courage",  icon:"◉", dot:"#D85A40" },
+  { id:"joy",      label:"Joy",      icon:"◎", dot:"#D4830A" },
+  { id:"love",     label:"Love",     icon:"♡", dot:"#C4507E" },
+  { id:"growth",   label:"Growth",   icon:"◆", dot:"#1DAA72" },
+  { id:"stoicism", label:"Stoicism", icon:"◇", dot:"#1D8A9E" },
+];
+ 
+const OB_CATS = [
+  { id:"wisdom",   label:"Wisdom",   icon:"◈", color:"#7C6FE0" },
+  { id:"courage",  label:"Courage",  icon:"◉", color:"#D85A40" },
+  { id:"joy",      label:"Joy",      icon:"◎", color:"#D4830A" },
+  { id:"growth",   label:"Growth",   icon:"◆", color:"#1DAA72" },
+  { id:"stoicism", label:"Stoicism", icon:"◇", color:"#1D8A9E" },
+  { id:"love",     label:"Love",     icon:"♡", color:"#C4507E" },
+];
+ 
+let currentIdx = 0;
+let activeFilter = "all";
+let liked = new Set();
+let detailQuoteId = null;
+let prevScreen = "home";
+ 
+function filtered() {
+  if (activeFilter === "all") return QUOTES;
+  return QUOTES.filter(q => q.cat === activeFilter);
+}
+ 
+function goOnboard() {
+  showScreen("onboard");
+  renderObGrid();
+}
+ 
+let selectedCats = new Set();
+ 
+function renderObGrid() {
+  const grid = document.getElementById("ob-grid");
+  grid.innerHTML = OB_CATS.map(c => `
+    <div class="ob-card ${selectedCats.has(c.id) ? "selected" : ""}" onclick="toggleObCat('${c.id}')">
+      <div class="ob-card-icon" style="background:${c.color}22;color:${c.color};font-size:22px;">${c.icon}</div>
+      <div>
+        <div class="ob-card-name">${c.label}</div>
+        <div class="ob-card-count">${QUOTES.filter(q=>q.cat===c.id).length} quotes</div>
+      </div>
+    </div>
+  `).join("");
+}
+ 
+function toggleObCat(id) {
+  if (selectedCats.has(id)) selectedCats.delete(id);
+  else selectedCats.add(id);
+  renderObGrid();
+  document.getElementById("ob-btn").disabled = selectedCats.size === 0;
+}
+ 
+function goHome() {
+  showScreen("home");
+  document.getElementById("bottom-nav").style.display = "flex";
+  setupHome();
+}
+ 
+function setupHome() {
+  const now = new Date();
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const hr = now.getHours();
+  const greeting = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+  document.getElementById("greeting-text").textContent = greeting;
+  document.getElementById("date-text").textContent = days[now.getDay()] + ", " + months[now.getMonth()] + " " + now.getDate();
+  renderChips();
+  renderHero();
+  renderList();
+}
+ 
+function renderChips() {
+  const row = document.getElementById("chips-row");
+  row.innerHTML = CATS.map(c => `
+    <div class="chip ${activeFilter===c.id?"active":""}" onclick="setFilter('${c.id}')">
+      <span class="chip-dot" style="background:${c.dot};${activeFilter===c.id?"":"opacity:0.4"}"></span>
+      ${c.label}
+    </div>
+  `).join("");
+}
+ 
+function setFilter(id) {
+  activeFilter = id;
+  currentIdx = 0;
+  renderChips();
+  renderHero();
+  renderList();
+}
+ 
+function renderHero() {
+  const list = filtered();
+  if (!list.length) return;
+  const q = list[currentIdx % list.length];
+  const card = document.getElementById("hero-card");
+  card.style.setProperty("--card-accent", q.color);
+  card.style.setProperty("--cat-color", q.color);
+  card.style.setProperty("--cat-bg", q.bg);
+  document.getElementById("hero-badge").textContent = q.cat.charAt(0).toUpperCase() + q.cat.slice(1);
+  document.getElementById("hero-num").textContent = (currentIdx % list.length + 1) + " / " + list.length;
+  document.getElementById("hero-text").textContent = q.text;
+  document.getElementById("hero-author").textContent = "— " + q.author;
+  document.getElementById("hero-source").textContent = q.source;
+  const lb = document.getElementById("hero-like");
+  lb.textContent = liked.has(q.id) ? "♥" : "♡";
+  lb.className = "hero-like-btn" + (liked.has(q.id) ? " liked" : "");
+}
+ 
+function renderList() {
+  const list = filtered();
+  const el = document.getElementById("quote-list");
+  document.getElementById("list-count").textContent = list.length + " quotes";
+  el.innerHTML = list.map(q => `
+    <div class="q-item" style="--item-color:${q.color};" onclick="openDetail(${QUOTES.indexOf(q)})">
+      <div class="q-item-body">
+        <div class="q-item-cat">${q.cat}</div>
+        <div class="q-item-text">${q.text}</div>
+        <div class="q-item-author">— ${q.author}</div>
+      </div>
+      <span class="q-item-like ${liked.has(q.id)?"liked":""}" onclick="event.stopPropagation();toggleLikeId(${q.id},this)">${liked.has(q.id)?"♥":"♡"}</span>
+    </div>
+  `).join("");
+}
+ 
+function toggleLikeId(id, el) {
+  if (liked.has(id)) { liked.delete(id); el.textContent="♡"; el.classList.remove("liked"); }
+  else { liked.add(id); el.textContent="♥"; el.classList.add("liked"); showToast("Saved to favourites"); }
+  renderHero();
+  if (document.getElementById("screen-saved").classList.contains("active")) renderSaved();
+}
+ 
+function nextQuote() {
+  currentIdx++;
+  renderHero();
+}
+ 
+function toggleHeroLike() {
+  const list = filtered();
+  const q = list[currentIdx % list.length];
+  toggleLikeId(q.id, null);
+  const lb = document.getElementById("hero-like");
+  lb.textContent = liked.has(q.id) ? "♥" : "♡";
+  lb.className = "hero-like-btn" + (liked.has(q.id) ? " liked" : "");
+  if (liked.has(q.id)) showToast("Saved to favourites");
+}
+ 
+function copyHero() {
+  const list = filtered();
+  const q = list[currentIdx % list.length];
+  navigator.clipboard.writeText(`"${q.text}" — ${q.author}`).catch(()=>{});
+  showToast("Quote copied!");
+}
+ 
+function openDetail(idx) {
+  const q = QUOTES[idx];
+  detailQuoteId = q.id;
+  prevScreen = document.querySelector(".screen.active").id.replace("screen-","");
+  document.getElementById("det-cat").textContent = q.cat.charAt(0).toUpperCase()+q.cat.slice(1);
+  document.getElementById("det-cat").style.color = q.color;
+  document.getElementById("det-mark").style.color = q.color;
+  document.getElementById("det-quote").textContent = q.text;
+  document.getElementById("det-author").textContent = q.author;
+  document.getElementById("det-note").textContent = q.source || "Philosopher & Author";
+  const av = document.getElementById("det-avatar");
+  av.textContent = q.initials;
+  av.style.background = q.avatarBg;
+  av.style.color = q.color;
+  const lb = document.getElementById("det-like");
+  lb.textContent = (liked.has(q.id) ? "♥" : "♡") + " Like";
+  lb.className = "det-btn" + (liked.has(q.id) ? " liked-btn" : "");
+  const related = QUOTES.filter(x => x.cat===q.cat && x.id!==q.id).slice(0,3);
+  document.getElementById("related-list").innerHTML = related.map(r => `
+    <div class="q-item" style="--item-color:${r.color};" onclick="openDetail(${QUOTES.indexOf(r)})">
+      <div class="q-item-body">
+        <div class="q-item-text">${r.text}</div>
+        <div class="q-item-author">— ${r.author}</div>
+      </div>
+    </div>
+  `).join("");
+  showScreen("detail");
+}
+ 
+function toggleDetailLike() {
+  if (!detailQuoteId) return;
+  if (liked.has(detailQuoteId)) liked.delete(detailQuoteId);
+  else { liked.add(detailQuoteId); showToast("Saved to favourites"); }
+  const lb = document.getElementById("det-like");
+  lb.textContent = (liked.has(detailQuoteId) ? "♥" : "♡") + " Like";
+  lb.className = "det-btn" + (liked.has(detailQuoteId) ? " liked-btn" : "");
+  renderHero();
+}
+ 
+function copyDetail() {
+  const q = QUOTES.find(x => x.id === detailQuoteId);
+  if (!q) return;
+  navigator.clipboard.writeText(`"${q.text}" — ${q.author}`).catch(()=>{});
+  showToast("Quote copied!");
+}
+ 
+function shareDetail() {
+  const q = QUOTES.find(x => x.id === detailQuoteId);
+  if (!q) return;
+  if (navigator.share) {
+    navigator.share({ title: "Quotely", text: `"${q.text}" — ${q.author}` }).catch(()=>{});
+  } else {
+    copyDetail();
+    showToast("Link copied — share it!");
+  }
+}
+ 
+function goBack() {
+  showScreen(prevScreen);
+  if (prevScreen === "home") renderList();
+  if (prevScreen === "saved") renderSaved();
+}
+ 
+function switchTab(tab) {
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add("active");
+  if (tab === "home") { showScreen("home"); renderHero(); renderList(); }
+  if (tab === "saved") { showScreen("saved"); renderSaved(); }
+}
+ 
+function renderSaved() {
+  const saves = QUOTES.filter(q => liked.has(q.id));
+  document.getElementById("saved-count").textContent = saves.length + " saved";
+  const el = document.getElementById("saved-list");
+  if (!saves.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">♡</div><div class="empty-text">No saved quotes yet</div><div class="empty-sub">Tap the heart on any quote to save it here</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="quote-list">` + saves.map(q => `
+    <div class="q-item" style="--item-color:${q.color};" onclick="openDetail(${QUOTES.indexOf(q)})">
+      <div class="q-item-body">
+        <div class="q-item-cat">${q.cat}</div>
+        <div class="q-item-text">${q.text}</div>
+        <div class="q-item-author">— ${q.author}</div>
+      </div>
+      <span class="q-item-like liked" onclick="event.stopPropagation();toggleLikeId(${q.id},this)">♥</span>
+    </div>
+  `).join("") + `</div>`;
+}
+ 
+function showScreen(name) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + name).classList.add("active");
+}
+ 
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+</script>
+</body>
+</html>
